@@ -1,0 +1,30 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "frame": {
+    "version": "1",
+    "name": "ChronoSculpt",
+    "subtitle": "Built with Zara",
+    "description": "ChronoSculpt is a Base Mini App built with Zara.",
+    "iconUrl": "https://0co.to/images/zara-2.png",
+    "homeUrl": "https://f3017ddb58bd44a3b5f80732f366c2e1-2io8.vercel.app",
+    "splashImageUrl": "https://f3017ddb58bd44a3b5f80732f366c2e1-2io8.vercel.app/splash.png",
+    "splashBackgroundColor": "#000000",
+    "heroImageUrl": "https://f3017ddb58bd44a3b5f80732f366c2e1-2io8.vercel.app/image.png",
+    "tagline": "ChronoSculpt",
+    "screenshotUrls": [
+      "https://f3017ddb58bd44a3b5f80732f366c2e1-2io8.vercel.app/screenshot.png",
+      "https://f3017ddb58bd44a3b5f80732f366c2e1-2io8.vercel.app/screenshot.png"
+    ],
+    "primaryCategory": "social",
+    "tags": [
+      "base",
+      "miniapp",
+      "onchainkit"
+    ],
+    "webhookUrl": "https://f3017ddb58bd44a3b5f80732f366c2e1-2io8.vercel.app/api/webhook"
+  }
+}

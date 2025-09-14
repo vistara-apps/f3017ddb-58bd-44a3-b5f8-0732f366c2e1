@@ -1,0 +1,14 @@
+{
+  "name": "ChronoSculpt",
+  "description": "ChronoSculpt is a Base Mini App built with Zara.",
+  "image": "https://dummyimage.com/1200x628/0a0b0d/ffffff.png&text=OG",
+  "external_url": "https://f3017ddb-58bd-44a3-b5f8-0732f366c2e1.vercel.app",
+  "properties": {
+    "app": {
+      "name": "ChronoSculpt",
+      "description": "ChronoSculpt is a Base Mini App built with Zara.",
+      "url": "https://f3017ddb-58bd-44a3-b5f8-0732f366c2e1.vercel.app",
+      "icon": "https://0co.to/images/zara-2.png"
+    }
+  }
+}
