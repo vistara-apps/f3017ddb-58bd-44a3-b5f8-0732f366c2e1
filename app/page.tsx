@@ -1,7 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useMiniKit } from '@coinbase/minikit';
+
+// Force dynamic rendering to avoid WagmiProvider issues during static generation
+export const dynamic = 'force-dynamic';
+export const runtime = 'edge';
+// import { useMiniKit } from '@coinbase/onchainkit/minikit';
 import { ActionBar } from '../components/ActionBar';
 import { ARView } from '../components/ARView';
 import { DiscoveryFeed } from '../components/DiscoveryFeed';
@@ -13,7 +17,8 @@ import { mockStatues, mockUser } from '../lib/mockData';
 type ViewMode = 'discover' | 'ar' | 'create';
 
 export default function Home() {
-  const { user: miniKitUser } = useMiniKit();
+  // const { user: miniKitUser } = useMiniKit();
+  const miniKitUser = null as any; // Placeholder for user context
   const [viewMode, setViewMode] = useState<ViewMode>('discover');
   const [statues, setStatues] = useState<Statue[]>(mockStatues);
   const [selectedStatue, setSelectedStatue] = useState<Statue | null>(null);
