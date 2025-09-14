@@ -7,55 +7,145 @@ import { ARView } from '../components/ARView';
 import { DiscoveryFeed } from '../components/DiscoveryFeed';
 import { CreationPanel } from '../components/CreationPanel';
 import { StatueCard } from '../components/StatueCard';
+import { LoadingScreen } from '../components/LoadingSpinner';
 import { Statue, User, Location } from '../lib/types';
-import { mockStatues, mockUser } from '../lib/mockData';
+import { statuesApi, usersApi } from '../lib/api';
 
 type ViewMode = 'discover' | 'ar' | 'create';
 
 export default function Home() {
   const { user: miniKitUser } = useMiniKit();
   const [viewMode, setViewMode] = useState<ViewMode>('discover');
-  const [statues, setStatues] = useState<Statue[]>(mockStatues);
+  const [statues, setStatues] = useState<Statue[]>([]);
   const [selectedStatue, setSelectedStatue] = useState<Statue | null>(null);
   const [userLocation, setUserLocation] = useState<Location | null>(null);
   const [isCreationPanelOpen, setIsCreationPanelOpen] = useState(false);
-  const [currentUser] = useState<User>(mockUser);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Simulate getting user location
+  // Initialize user and fetch data
   useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setUserLocation({
-            locationId: 'current',
-            name: 'Current Location',
-            coordinates: {
-              lat: position.coords.latitude,
-              lon: position.coords.longitude
+    const initializeApp = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        // Handle user authentication
+        if (miniKitUser) {
+          // Try to get existing user or create new one
+          const userResponse = await usersApi.getUsers({ userId: miniKitUser.fid.toString() });
+          if (userResponse.success && userResponse.data && userResponse.data.length > 0) {
+            setCurrentUser(userResponse.data[0]);
+          } else {
+            // Create new user
+            const newUserResponse = await usersApi.createUser({
+              userId: miniKitUser.fid.toString(),
+              username: miniKitUser.username || `user_${miniKitUser.fid}`,
+              profilePicUrl: miniKitUser.pfpUrl
+            });
+            if (newUserResponse.success && newUserResponse.data) {
+              setCurrentUser(newUserResponse.data);
             }
+          }
+        } else {
+          // Use default user for demo
+          setCurrentUser({
+            userId: 'demo_user',
+            username: 'demo_artist',
+            profilePicUrl: '/api/placeholder/32/32'
           });
-        },
-        (error) => {
-          console.log('Location access denied, using default location');
-          setUserLocation({
+        }
+
+        // Get user location
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            async (position) => {
+              const location = {
+                locationId: 'current',
+                name: 'Current Location',
+                coordinates: {
+                  lat: position.coords.latitude,
+                  lon: position.coords.longitude
+                }
+              };
+              setUserLocation(location);
+
+              // Fetch nearby statues
+              await fetchNearbyStatues(position.coords.latitude, position.coords.longitude);
+            },
+            async (error) => {
+              console.log('Location access denied, using default location');
+              const defaultLocation = {
+                locationId: 'default',
+                name: 'Default Location',
+                coordinates: { lat: 40.7128, lon: -74.0060 }
+              };
+              setUserLocation(defaultLocation);
+
+              // Fetch statues with default location
+              await fetchNearbyStatues(40.7128, -74.0060);
+            }
+          );
+        } else {
+          // Fallback for browsers without geolocation
+          const defaultLocation = {
             locationId: 'default',
             name: 'Default Location',
             coordinates: { lat: 40.7128, lon: -74.0060 }
-          });
+          };
+          setUserLocation(defaultLocation);
+          await fetchNearbyStatues(40.7128, -74.0060);
         }
-      );
-    }
-  }, []);
-
-  const handleCreateStatue = (newStatue: Omit<Statue, 'statueId' | 'creationTimestamp'>) => {
-    const statue: Statue = {
-      ...newStatue,
-      statueId: `statue_${Date.now()}`,
-      creationTimestamp: new Date().toISOString(),
+      } catch (err) {
+        console.error('Error initializing app:', err);
+        setError('Failed to initialize app. Please refresh the page.');
+      } finally {
+        setIsLoading(false);
+      }
     };
-    setStatues(prev => [statue, ...prev]);
-    setIsCreationPanelOpen(false);
-    setViewMode('discover');
+
+    initializeApp();
+  }, [miniKitUser]);
+
+  // Fetch nearby statues
+  const fetchNearbyStatues = async (lat: number, lon: number) => {
+    try {
+      const response = await statuesApi.getStatues({
+        lat,
+        lon,
+        radius: 10 // 10km radius
+      });
+
+      if (response.success && response.data) {
+        setStatues(response.data);
+      } else {
+        console.error('Failed to fetch statues:', response.error);
+        setError('Failed to load statues. Please try again.');
+      }
+    } catch (err) {
+      console.error('Error fetching statues:', err);
+      setError('Failed to load statues. Please try again.');
+    }
+  };
+
+  const handleCreateStatue = async (newStatue: Omit<Statue, 'statueId' | 'creationTimestamp'>) => {
+    try {
+      setError(null);
+
+      const response = await statuesApi.createStatue(newStatue);
+
+      if (response.success && response.data) {
+        setStatues(prev => [response.data!, ...prev]);
+        setIsCreationPanelOpen(false);
+        setViewMode('discover');
+      } else {
+        setError(response.error || 'Failed to create statue');
+      }
+    } catch (err) {
+      console.error('Error creating statue:', err);
+      setError('Failed to create statue. Please try again.');
+    }
   };
 
   const handleViewInAR = (statue: Statue) => {
@@ -73,6 +163,30 @@ export default function Home() {
     return distance < 0.1; // Within ~11km for demo purposes
   });
 
+  // Show loading state
+  if (isLoading) {
+    return <LoadingScreen message="Loading ChronoSculpt..." />;
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center cyberpunk-bg p-4">
+        <div className="text-center max-w-md">
+          <div className="text-6xl mb-4">⚠️</div>
+          <h2 className="text-xl font-bold text-white mb-2">Something went wrong</h2>
+          <p className="text-white/70 mb-4">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-6 py-2 bg-neon-blue/20 text-neon-blue border border-neon-blue/40 rounded-md hover:bg-neon-blue/30 transition-colors"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Header */}
@@ -82,9 +196,9 @@ export default function Home() {
             ChronoSculpt
           </h1>
           <div className="flex items-center gap-2">
-            {miniKitUser && (
+            {currentUser && (
               <div className="text-sm text-text-primary-dark">
-                {miniKitUser.displayName || 'User'}
+                {currentUser.username}
               </div>
             )}
             <div className="w-8 h-8 rounded-full bg-neon-pink/20 border border-neon-pink/40" />
@@ -121,7 +235,7 @@ export default function Home() {
           />
         )}
 
-        {viewMode === 'create' && (
+        {viewMode === 'create' && currentUser && (
           <div className="max-w-3xl mx-auto p-4">
             <CreationPanel
               isVisible={true}
