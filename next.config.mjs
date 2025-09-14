@@ -9,7 +9,8 @@ const nextConfig = {
   },
   eslint: {
     ignoreDuringBuilds: false
-  }
+  },
+  // Configuration for Base Mini App
 };
 
 export default nextConfig;
