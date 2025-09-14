@@ -1,0 +1,29 @@
+{
+  "frame": {
+    "version": "1",
+    "name": "ChronoSculpt",
+    "homeUrl": "https://chronosculpt.app",
+    "iconUrl": "https://chronosculpt.app/icon.png",
+    "splashImageUrl": "https://chronosculpt.app/splash.png",
+    "splashBackgroundColor": "#1a1a2e",
+    "subtitle": "Place and personalize AR statues tied to real-world locations",
+    "description": "A Base MiniApp for users to create, discover, and interact with persistent, location-based AR statues that adapt to their environment.",
+    "screenshotUrls": [
+      "https://chronosculpt.app/screenshot1.png",
+      "https://chronosculpt.app/screenshot2.png",
+      "https://chronosculpt.app/screenshot3.png"
+    ],
+    "primaryCategory": "social",
+    "tags": ["ar", "location", "art", "social", "creativity"],
+    "heroImageUrl": "https://chronosculpt.app/hero.png",
+    "tagline": "Place and personalize AR statues tied to real-world locations",
+    "ogTitle": "ChronoSculpt - AR Statue Placement",
+    "ogDescription": "Create, discover, and interact with persistent, location-based AR statues",
+    "ogImageUrl": "https://chronosculpt.app/og.png"
+  },
+  "accountAssociation": {
+    "header": "eyJmaWQiOjkxNTIsInR5cGUiOiJjdXN0b2R5Iiwia2V5IjoiMHgwMmVmNzkwRGQ3OTkzQTM1ZkQ4NDdDMDUzRURkQUU5NDBEMDU1NTk2In0",
+    "payload": "eyJkb21haW4iOiJjaHJvbm9zY3VscHQuYXBwIn0",
+    "signature": "MHgxMGQwZGU4ZGYwZDUwZTdmMGIxN2YxMTU2NDI1MjRmZTY0MTUyZGU4ZGU1MWU0MThiYjU4ZjVmZmQxYjRjNDBiNGVlZTRhNDcwNmVmNjhlMzQ0ZGQ5MDBkYmQyMmNlMmVlZGY5ZGQ0N2JlNWRmNzMwYzUxNjE4OWVjZDJjY2Y0MDFj"
+  }
+}
